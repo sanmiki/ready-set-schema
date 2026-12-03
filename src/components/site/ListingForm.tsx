@@ -29,6 +29,9 @@ import { myWalletQuery } from "@/lib/queries";
 import { audienceRequired, categoryNotAllowed, firstMessage, listingFieldsSchema, type ListingFields } from "@/lib/validation";
 import { LEGAL_CONSENT_REQUIRED } from "@/lib/legal";
 import { getListingCheckout, prepareListingCheckout, startCardPayment } from "@/lib/payments.functions";
+import { publishWithBalance } from "@/lib/monetization.functions";
+import { myMonetizationQuery } from "@/lib/queries";
+import { PUBLICATION_METHOD_LABEL } from "@/lib/pricing";
 import { defaultPromotion } from "@/lib/listing-checkout";
 
 const selectClass =
@@ -80,6 +83,8 @@ export function ListingForm({
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const startPayment = useServerFn(startCardPayment);
+  const payFromBalance = useServerFn(publishWithBalance);
+  const [payMethod, setPayMethod] = useState<"balance" | "card">("card");
   const prepareCheckout = useServerFn(prepareListingCheckout);
   const savedCheckout = useQuery({ queryKey: ["listing-checkout", listing?.id], queryFn: () => getListingCheckout({ data: { productId: listing?.id ?? "" } }), enabled: mode === "edit" && listing?.status === "draft" });
   const checkoutDraft = mode === "create" || (listing?.status === "draft" && !savedCheckout.data?.published);
@@ -288,6 +293,12 @@ export function ListingForm({
         await queryClient.invalidateQueries();
         if ("pending" in published && published.pending) {
           if (!legalAccepted) { toast.error(LEGAL_CONSENT_REQUIRED); navigate({ to: "/sell/$id", params: { id: created.id } }); return; }
+          if (payMethod === "balance") {
+            const r = await payFromBalance({ data: { productId: created.id, legalConsent: { accepted: true, key: consentKey } } });
+            await queryClient.invalidateQueries();
+            if (r.ok) { toast.success("ნივთი გამოქვეყნდა"); navigate({ to: "/product/$id", params: { id: created.id } }); return; }
+            toast.error(r.message); navigate({ to: "/my-items" }); return;
+          }
           const payment = await startPayment({ data: { service: "listing", productId: created.id, legalConsent: { accepted: true, key: consentKey } } });
           if (payment.ok) { window.location.assign(payment.url); return; }
           toast.error(payment.message);
@@ -342,6 +353,14 @@ export function ListingForm({
         if (!saveOnly) {
           if (quote.total > 0) {
             if (!legalAccepted) { setError(LEGAL_CONSENT_REQUIRED); await queryClient.invalidateQueries(); return; }
+            if (payMethod === "balance") {
+              const r = await payFromBalance({ data: { productId: listing.id, legalConsent: { accepted: true, key: consentKey } } });
+              await queryClient.invalidateQueries();
+              if (!r.ok) { setError(r.message); return; }
+              toast.success("ნივთი გამოქვეყნდა");
+              navigate({ to: "/product/$id", params: { id: listing.id } });
+              return;
+            }
             const payment = await startPayment({ data: { service: "listing", productId: listing.id, legalConsent: { accepted: true, key: consentKey } } });
             if (!payment.ok) { setError(payment.message); return; }
             window.location.assign(payment.url);
@@ -656,7 +675,7 @@ export function ListingForm({
       </Section>
 
       {checkoutDraft && <PromoSection choice={promo} onChange={(choice) => { setPromo(choice); setLegalAccepted(false); setConsentKey(crypto.randomUUID()); }} />}
-      {checkoutDraft && <PriceSummary choice={promo} accepted={legalAccepted} onAcceptedChange={setLegalAccepted} />}
+      {checkoutDraft && <PriceSummary choice={promo} accepted={legalAccepted} onAcceptedChange={setLegalAccepted} payMethod={payMethod} onPayMethodChange={setPayMethod} />}
 
       {error && (
         <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm text-destructive">
@@ -819,7 +838,7 @@ function PromoSection({ choice, onChange }: { choice: PromotionChoice; onChange:
   );
 }
 
-function PriceSummary({ choice, accepted, onAcceptedChange }: { choice: PromotionChoice; accepted: boolean; onAcceptedChange: (checked: boolean) => void }) {
+function PriceSummary({ choice, accepted, onAcceptedChange, payMethod, onPayMethodChange }: { choice: PromotionChoice; accepted: boolean; onAcceptedChange: (checked: boolean) => void; payMethod: "balance" | "card"; onPayMethodChange: (m: "balance" | "card") => void }) {
   const { user } = useSession();
   const { data: wallet } = useQuery(myWalletQuery(user?.id ?? null));
   const { data: prices } = useQuery({ queryKey: PRICES_KEY, queryFn: () => getPromotionPrices() });
@@ -828,6 +847,10 @@ function PriceSummary({ choice, accepted, onAcceptedChange }: { choice: Promotio
   const promoTotal = prices ? quoteTotal(prices, choice) : 0;
   const total = fee + promoTotal;
   const paid = total > 0;
+  const { data: mon } = useQuery(myMonetizationQuery(user?.id ?? null));
+  const balance = wallet?.balance ?? 0;
+  const balanceEnough = paid && balance >= total;
+  useEffect(() => { onPayMethodChange(balanceEnough ? "balance" : "card"); }, [balanceEnough, onPayMethodChange]);
 
 
   return (
@@ -850,10 +873,26 @@ function PriceSummary({ choice, accepted, onAcceptedChange }: { choice: Promotio
           <dd className="font-semibold">{total === 0 ? "უფასო" : formatTetri(total)}</dd>
         </div>
       </dl>
-      {fee === 0 && !hasPaidPromo(choice) && (
-        <p className="mt-3 rounded-xl bg-sage-soft px-4 py-2.5 text-sm text-sage-deep">პირველი განცხადება უფასოა</p>
+      {mon && mon.quote.method !== "paid" && (
+        <p className="mt-3 rounded-xl bg-sage-soft px-4 py-2.5 text-sm text-sage-deep">
+          განცხადება: {PUBLICATION_METHOD_LABEL[mon.quote.method]}
+          {mon.quote.method === "credit" && ` · დარჩენილი განცხადებები: ${mon.credits}`}
+        </p>
       )}
-      {paid && <p className="mt-3 text-xs text-muted-foreground">ბარათით გადახდა · Flitt-ის სატესტო რეჟიმი</p>}
+      {paid && (
+        <fieldset className="mt-4 space-y-2 text-sm">
+          <legend className="mb-1 font-medium">გადახდის მეთოდი</legend>
+          <label className={`flex items-center gap-2 ${balanceEnough ? "" : "opacity-50"}`}>
+            <input type="radio" name="pay-method" className="accent-primary" disabled={!balanceEnough} checked={payMethod === "balance"} onChange={() => onPayMethodChange("balance")} />
+            ბალანსიდან ({formatTetri(balance)}){!balanceEnough && " — არასაკმარისია"}
+          </label>
+          <label className="flex items-center gap-2">
+            <input type="radio" name="pay-method" className="accent-primary" checked={payMethod === "card"} onChange={() => onPayMethodChange("card")} />
+            ბარათით · Flitt-ის სატესტო რეჟიმი
+          </label>
+          <p className="text-xs text-muted-foreground">ჩამოიჭრება {formatTetri(total)} — მხოლოდ გამოქვეყნების დადასტურების შემდეგ.</p>
+        </fieldset>
+      )}
       {paid && (
         <div className="mt-4">
           <LegalConsent

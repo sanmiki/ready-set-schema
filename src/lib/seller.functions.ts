@@ -22,7 +22,7 @@ const legalConsentSchema = z.object({ accepted: z.boolean(), key: z.string().min
 
 const NOT_FOUND = "ეს ნივთი ვერ მოიძებნა.";
 export const INSUFFICIENT_BALANCE =
-  "ბალანსი არასაკმარისია (საჭიროა 0.50 ₾). ნივთი შენახულია მონახაზად — გამოაქვეყნეთ „ჩემი ნივთებიდან“, როცა ბალანსი შეივსება.";
+  "ბალანსი არასაკმარისია (აირჩიეთ ბარათით გადახდა ან შეავსეთ ბალანსი). ნივთი შენახულია მონახაზად — გამოაქვეყნეთ „ჩემი ნივთებიდან“, როცა ბალანსი შეივსება.";
 const TRY_AGAIN = "ოპერაცია ვერ მოხერხდა. სცადეთ თავიდან.";
 
 function fieldsOrMessage(input: unknown) {

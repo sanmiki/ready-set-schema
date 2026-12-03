@@ -21,6 +21,7 @@ export type Database = {
           suspended_by: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           reason?: string
@@ -49,16 +50,17 @@ export type Database = {
           admin_id: string
           created_at: string
           id: string
-          meta: Json
+          meta: NonNullable<Json>
           target_id: string | null
           target_type: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           admin_id: string
           created_at?: string
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           target_id?: string | null
           target_type: string
         }
@@ -67,7 +69,7 @@ export type Database = {
           admin_id?: string
           created_at?: string
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           target_id?: string | null
           target_type?: string
         }
@@ -80,6 +82,7 @@ export type Database = {
           parent_id: string | null
           slug: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -111,6 +114,7 @@ export type Database = {
           seller_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           buyer_id: string
           created_at?: string
@@ -157,6 +161,7 @@ export type Database = {
           product_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           product_id: string
@@ -196,6 +201,7 @@ export type Database = {
           product_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_tetri?: number | null
           context: string
@@ -220,6 +226,46 @@ export type Database = {
         }
         Relationships: []
       }
+      listing_campaigns: {
+        Row: {
+          active: boolean
+          created_at: string
+          description: string
+          ends_at: string
+          id: string
+          per_user_limit: number | null
+          show_banner: boolean
+          starts_at: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          ends_at: string
+          id?: string
+          per_user_limit?: number | null
+          show_banner?: boolean
+          starts_at: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          description?: string
+          ends_at?: string
+          id?: string
+          per_user_limit?: number | null
+          show_banner?: boolean
+          starts_at?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       listing_checkouts: {
         Row: {
           bump: string
@@ -231,6 +277,7 @@ export type Database = {
           tier: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bump?: string
           completed?: boolean
@@ -283,6 +330,7 @@ export type Database = {
           updated_at: string
           whatsapp_enabled: boolean
         }
+        ComputedFields: never
         Insert: {
           is_public?: boolean
           phone: string
@@ -307,6 +355,58 @@ export type Database = {
           },
         ]
       }
+      listing_credit_ledger: {
+        Row: {
+          created_at: string
+          delta: number
+          id: string
+          idempotency_key: string
+          kind: string
+          package_code: string | null
+          payment_id: string | null
+          product_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          delta: number
+          id?: string
+          idempotency_key: string
+          kind: string
+          package_code?: string | null
+          payment_id?: string | null
+          product_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          delta?: number
+          id?: string
+          idempotency_key?: string
+          kind?: string
+          package_code?: string | null
+          payment_id?: string | null
+          product_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_credit_ledger_payment_id_fkey"
+            columns: ["payment_id"]
+            isOneToOne: false
+            referencedRelation: "payments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "listing_credit_ledger_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       listing_moderation: {
         Row: {
           created_at: string
@@ -316,6 +416,7 @@ export type Database = {
           product_id: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           kind: string
@@ -342,6 +443,34 @@ export type Database = {
           },
         ]
       }
+      listing_packages: {
+        Row: {
+          active: boolean
+          code: string
+          credits: number
+          sort_order: number
+          tetri: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          code: string
+          credits: number
+          sort_order?: number
+          tetri: number
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          code?: string
+          credits?: number
+          sort_order?: number
+          tetri?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       listing_promotions: {
         Row: {
           amount_tetri: number
@@ -358,6 +487,7 @@ export type Database = {
           tier: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_tetri: number
           bump_mode?: string
@@ -408,23 +538,30 @@ export type Database = {
       listing_publications: {
         Row: {
           amount_tetri: number
+          campaign_id: string | null
           created_at: string
           method: Database["public"]["Enums"]["publication_method"]
           product_id: string
+          source: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_tetri?: number
+          campaign_id?: string | null
           created_at?: string
           method: Database["public"]["Enums"]["publication_method"]
           product_id: string
+          source?: string | null
           user_id: string
         }
         Update: {
           amount_tetri?: number
+          campaign_id?: string | null
           created_at?: string
           method?: Database["public"]["Enums"]["publication_method"]
           product_id?: string
+          source?: string | null
           user_id?: string
         }
         Relationships: []
@@ -438,6 +575,7 @@ export type Database = {
           read_at: string | null
           sender_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -474,7 +612,7 @@ export type Database = {
       payment_events: {
         Row: {
           created_at: string
-          details: Json
+          details: NonNullable<Json>
           id: string
           order_status: string | null
           outcome: string
@@ -482,9 +620,10 @@ export type Database = {
           signature_valid: boolean | null
           source: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           order_status?: string | null
           outcome: string
@@ -494,7 +633,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: string
           order_status?: string | null
           outcome?: string
@@ -532,11 +671,12 @@ export type Database = {
           refund_status: string
           refunded_tetri: number
           service: string | null
-          service_params: Json
+          service_params: NonNullable<Json>
           status: Database["public"]["Enums"]["payment_status"]
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activation_result?: string | null
           amount_tetri: number
@@ -556,7 +696,7 @@ export type Database = {
           refund_status?: string
           refunded_tetri?: number
           service?: string | null
-          service_params?: Json
+          service_params?: NonNullable<Json>
           status?: Database["public"]["Enums"]["payment_status"]
           updated_at?: string
           user_id: string
@@ -580,7 +720,7 @@ export type Database = {
           refund_status?: string
           refunded_tetri?: number
           service?: string | null
-          service_params?: Json
+          service_params?: NonNullable<Json>
           status?: Database["public"]["Enums"]["payment_status"]
           updated_at?: string
           user_id?: string
@@ -603,8 +743,10 @@ export type Database = {
           id: boolean
           listing_fee_tetri: number
           moderation_note: string
+          topup_amounts_tetri: number[]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           contact_email?: string
           contact_phone?: string
@@ -612,6 +754,7 @@ export type Database = {
           id?: boolean
           listing_fee_tetri?: number
           moderation_note?: string
+          topup_amounts_tetri?: number[]
           updated_at?: string
         }
         Update: {
@@ -621,6 +764,7 @@ export type Database = {
           id?: boolean
           listing_fee_tetri?: number
           moderation_note?: string
+          topup_amounts_tetri?: number[]
           updated_at?: string
         }
         Relationships: []
@@ -632,6 +776,7 @@ export type Database = {
           sort_order: number
           storage_path: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           product_id: string
@@ -673,6 +818,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           audience?: string | null
           brand?: string | null
@@ -736,6 +882,7 @@ export type Database = {
           id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           bio?: string | null
@@ -762,6 +909,7 @@ export type Database = {
           tetri: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           tetri: number
@@ -788,6 +936,7 @@ export type Database = {
           reviewed_by: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           admin_decision?: string | null
           created_at?: string
@@ -844,6 +993,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           phone: string
           updated_at?: string
@@ -871,6 +1021,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -896,6 +1047,7 @@ export type Database = {
           product_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_tetri: number
           created_at?: string
@@ -968,6 +1120,11 @@ export type Database = {
         Args: { _action: string; _product_id: string; _reason: string }
         Returns: string
       }
+      admin_monetization: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_monetization_stats: {
+        Args: { _from: string; _include_sandbox: boolean; _to: string }
+        Returns: Json
+      }
       admin_payments: { Args: { _limit: number }; Returns: Json }
       admin_promotions: {
         Args: { _limit: number; _offset: number }
@@ -1006,11 +1163,34 @@ export type Database = {
           total: number
         }[]
       }
+      admin_save_campaign: {
+        Args: {
+          _active: boolean
+          _banner: boolean
+          _description: string
+          _ends: string
+          _id: string
+          _limit: number
+          _starts: string
+          _title: string
+        }
+        Returns: string
+      }
       admin_set_suspension: {
         Args: { _reason: string; _suspend: boolean; _user_id: string }
         Returns: string
       }
-      admin_stats: { Args: never; Returns: Json }
+      admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_update_monetization: {
+        Args: {
+          _fee: number
+          _first_free: boolean
+          _packages: Json
+          _prices: Json
+          _topups: number[]
+        }
+        Returns: string
+      }
       admin_update_report: {
         Args: { _decision: string; _report_id: string; _status: string }
         Returns: string
@@ -1042,6 +1222,14 @@ export type Database = {
           username: string
         }[]
       }
+      campaign_banner: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          description: string
+          ends_at: string
+          title: string
+        }[]
+      }
       cancel_payment_order: { Args: { _payment_id: string }; Returns: string }
       complete_payment_order: {
         Args: {
@@ -1068,6 +1256,37 @@ export type Database = {
         }
         Returns: Json
       }
+      create_wallet_order: {
+        Args: {
+          _amount: number
+          _consent_key: string
+          _environment: string
+          _package: string
+          _service: string
+        }
+        Returns: Json
+      }
+      current_campaign: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          active: boolean
+          created_at: string
+          description: string
+          ends_at: string
+          id: string
+          per_user_limit: number | null
+          show_banner: boolean
+          starts_at: string
+          title: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "listing_campaigns"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1075,9 +1294,10 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_suspended: { Args: { _uid: string }; Returns: boolean }
-      listing_fee_quote: { Args: never; Returns: number }
+      listing_credit_balance: { Args: { _uid: string }; Returns: number }
+      listing_fee_quote: { Args: Record<PropertyKey, never>; Returns: number }
       listing_has_public_phone: {
         Args: { _product_id: string }
         Returns: boolean
@@ -1092,7 +1312,7 @@ export type Database = {
         Returns: undefined
       }
       messaging_inbox: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           buyer_id: string
           id: string
@@ -1106,8 +1326,17 @@ export type Database = {
           updated_at: string
         }[]
       }
+      my_listing_credits: { Args: Record<PropertyKey, never>; Returns: number }
+      package_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          code: string
+          credits: number
+          tetri: number
+        }[]
+      }
       promoted_listings: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           highlighted: boolean
           product_id: string
@@ -1116,7 +1345,7 @@ export type Database = {
         }[]
       }
       promotion_price_list: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           code: string
           tetri: number
@@ -1130,6 +1359,12 @@ export type Database = {
           _tier: string
         }
         Returns: number
+      }
+      publication_method_for: { Args: { _uid: string }; Returns: Json }
+      publication_quote: { Args: Record<PropertyKey, never>; Returns: Json }
+      publish_checkout_with_balance: {
+        Args: { _consent_key: string; _product_id: string }
+        Returns: string
       }
       publish_listing: { Args: { _product_id: string }; Returns: string }
       purchase_promotion: {
@@ -1152,7 +1387,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      require_admin: { Args: never; Returns: string }
+      require_admin: { Args: Record<PropertyKey, never>; Returns: string }
       save_listing_checkout: {
         Args: {
           _bump: string
@@ -1164,7 +1399,8 @@ export type Database = {
         Returns: Json
       }
       start_conversation: { Args: { _product_id: string }; Returns: string }
-      wallet_balance: { Args: never; Returns: number }
+      topup_amounts: { Args: Record<PropertyKey, never>; Returns: number[] }
+      wallet_balance: { Args: Record<PropertyKey, never>; Returns: number }
     }
     Enums: {
       app_role: "admin"

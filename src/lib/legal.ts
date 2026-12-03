@@ -1,6 +1,6 @@
 export const CURRENT_LEGAL_VERSION = "2026-11-24-draft-1";
 
-export type LegalContext = "registration" | "listing" | "promotion";
+export type LegalContext = "registration" | "listing" | "promotion" | "package" | "topup";
 export type LegalDocumentKey = "terms" | "privacy" | "listing_rules" | "refund_policy";
 
 export const LEGAL_CONSENT_REQUIRED =

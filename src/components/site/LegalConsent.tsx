@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { formatTetri } from "@/lib/pricing";
 import { cn } from "@/lib/utils";
 
-type ConsentKind = "registration" | "listing" | "promotion";
+type ConsentKind = "registration" | "listing" | "promotion" | "package" | "topup";
 
 export function LegalConsent({
   id,
@@ -40,7 +40,7 @@ export function LegalConsent({
           </label>
           <span className="ml-1 inline-flex flex-wrap gap-x-2 gap-y-1 text-primary">
             <Link to="/terms" target="_blank" className="underline-offset-4 hover:underline">მომსახურების წესები</Link>
-            {kind !== "promotion" && <Link to="/listing-rules" target="_blank" className="underline-offset-4 hover:underline">განცხადებების წესები</Link>}
+            {(kind === "registration" || kind === "listing") && <Link to="/listing-rules" target="_blank" className="underline-offset-4 hover:underline">განცხადებების წესები</Link>}
             {kind === "registration" ? (
               <Link to="/privacy" target="_blank" className="underline-offset-4 hover:underline">კონფიდენციალურობის პოლიტიკა</Link>
             ) : (

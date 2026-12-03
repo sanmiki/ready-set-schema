@@ -1,3 +1,4 @@
+import { getMyMonetization } from "./monetization.functions";
 import { getMyWallet } from "./wallet.functions";
 import { queryOptions } from "@tanstack/react-query";
 
@@ -73,4 +74,11 @@ export const promotedListingsQuery = (minTier: number, limit = 8) =>
   queryOptions({
     queryKey: ["promoted-listings", minTier, limit],
     queryFn: () => listPromotedListings({ data: { minTier, limit } }),
+  });
+
+export const myMonetizationQuery = (userId: string | null) =>
+  queryOptions({
+    queryKey: ["my-monetization", userId],
+    queryFn: () => getMyMonetization(),
+    enabled: !!userId,
   });

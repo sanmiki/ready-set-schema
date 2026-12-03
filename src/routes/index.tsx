@@ -8,6 +8,7 @@ import catWomen from "@/assets/cat-women.jpg";
 import catMen from "@/assets/cat-men.jpg";
 import catKids from "@/assets/cat-kids.jpg";
 import catUnisex from "@/assets/cat-unisex.jpg";
+import { CampaignBanner } from "@/components/site/CampaignBanner";
 import { EmptyState, ProductCard } from "@/components/site/ProductCard";
 import { Button } from "@/components/ui/button";
 import { categoriesQuery, facetsQuery, listingsQuery, promotedListingsQuery } from "@/lib/queries";
@@ -99,6 +100,7 @@ function Home() {
           </div>
         </div>
       </section>
+      <CampaignBanner />
 
       {parents.length > 0 && (
         <section className="container-page mt-14">

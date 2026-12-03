@@ -146,7 +146,7 @@ export function SiteHeader() {
                   <Link to="/profile">პროფილი</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link to="/wallet">ჩემი ბალანსი</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/payments">გადახდები</Link>
+                  <Link to="/wallet">ბალანსი და პაკეტები</Link></DropdownMenuItem><DropdownMenuItem asChild><Link to="/payments">გადახდები</Link>
                 </DropdownMenuItem>
                 {isAdmin && (
                   <DropdownMenuItem asChild>
@@ -186,7 +186,7 @@ export function SiteHeader() {
                     <Link to="/favorites" className={drawerLink} activeProps={{ className: drawerActive }}>რჩეულები</Link>
                     <Link to="/messages" search={{}} className={drawerLink} activeProps={{ className: drawerActive }}>შეტყობინებები{unread > 0 ? ` (${unread})` : ""}</Link>
                     <Link to="/profile" className={drawerLink} activeProps={{ className: drawerActive }}>პროფილი</Link>
-                    <Link to="/wallet" className={drawerLink} activeProps={{ className: drawerActive }}>ჩემი ბალანსი</Link>
+                    <Link to="/wallet" className={drawerLink} activeProps={{ className: drawerActive }}>ბალანსი და პაკეტები</Link>
                     {isAdmin && <Link to="/admin" className={drawerLink} activeProps={{ className: drawerActive }}>ადმინისტრირება</Link>}
                   </>
                 ) : (

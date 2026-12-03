@@ -1,5 +1,5 @@
 import { Link, Outlet, createFileRoute, redirect } from "@tanstack/react-router";
-import { BarChart3, Flag, Megaphone, ScrollText, Settings, Shirt, Users, Wallet } from "lucide-react";
+import { BarChart3, Coins, Flag, Megaphone, ScrollText, Settings, Shirt, Users, Wallet } from "lucide-react";
 
 import { amIAdmin } from "@/lib/admin.functions";
 
@@ -10,6 +10,7 @@ const NAV = [
   { to: "/admin/reports", label: "საჩივრები", icon: Flag },
   { to: "/admin/promotions", label: "პრომო", icon: Megaphone },
   { to: "/admin/finance", label: "ფინანსები", icon: Wallet },
+  { to: "/admin/pricing", label: "ფასები და მონეტიზაცია", icon: Coins },
   { to: "/admin/settings", label: "პარამეტრები", icon: Settings },
   { to: "/admin/audit", label: "აუდიტი", icon: ScrollText },
 ] as const;
